@@ -62,3 +62,25 @@ Build the two-page approach PDF with `python docs/make_approach.py approach_note
 | Variety 4 (no equal modules) | independent random streams per case and module | V7 |
 | Traps 46 to 49 | `traps.py` (each asserts its own rule) | V8 |
 | Reject bad data | 25 broken copies of 3 valid cases | `validation_report.txt` |
+
+<!-- LIFELINE PHASE II -->
+## Phase II - integrated relief-command engine
+
+All nine decisions A-I are implemented under `src/decisions/`. Core data loading, validation,
+coordinator, CLI, real benchmark and report utilities are under `src/`.
+
+```powershell
+python -m pip install -r requirements-phase2.txt
+python -m pip install matplotlib
+python validator/validate.py cases.xlsx
+python -m unittest discover -s tests_phase2 -p "test_*.py" -v
+python -m src.cli run --case 18-00 --strict --output results/phase2/sample_18-00.json
+python -m src.experiments --cases 18-00 18-20 18-40 18-47 18-49 --repeats 3 --out results/phase2
+python -m src.plots --csv results/phase2/results.csv --out results/phase2
+python docs/make_final_report.py --results results/phase2/results.csv --out docs/Final_Report_Phase_II.pdf
+```
+
+For complete experimental coverage, use `python -m src.experiments --all --repeats 3 --out results/phase2-full`.
+The sample is not a complete 50-case evaluation. See `docs/PHASE2_RUNBOOK.md`,
+`prediction_log.md` and the generated final report. Large TSP/cover solutions
+are labelled heuristic, and the operational recommendation is logistics-only.
