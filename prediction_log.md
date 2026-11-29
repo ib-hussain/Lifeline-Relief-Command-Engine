@@ -21,4 +21,4 @@
 - Benchmark with `python -m src.experiments --cases 18-00 18-20 18-40 18-47 18-49 --out results/phase2` (cross-tier sample); full scope: `--all`.
 - Memory is sampled **process resident memory (RSS)** (10 ms intervals). It includes previously loaded workbook memory and can miss short-lived allocation spikes. Timed execution excludes workbook parsing. Report machine, Python, repeats, and cases, and avoid hardware-independent claims from wall-clock times.
 - H on M/L/X: 2-opt and greedy cover have **no optimality certificate**; an unsuccessful search is `unknown`, never "impossible" without proof.
-- Predictions are not measurements. Interpret any discrepancy in `docs/FINAL_REPORT.md` after running the benchmark.
+- Predictions are not measurements. Observed comparisons and discrepancies are discussed in `docs/Final_Report_Phase_II.pdf`, using the 50-case, three-repeat evidence in `results/phase2_final/results.csv`.

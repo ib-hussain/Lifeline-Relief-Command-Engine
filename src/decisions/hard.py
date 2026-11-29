@@ -137,8 +137,11 @@ def tsp_heuristic(points, max_passes=4):
     for _ in range(max_passes):
         improved = False
         for i in range(1, n - 1):
-            a, b = route[i-1], route[i]
             for j in range(i+1, n):
+                # Recalculate both endpoints after each reversal: route[i]
+                # can change during this inner loop. Keeping it cached can
+                # accept a worsening move based on a stale edge length.
+                a, b = route[i-1], route[i]
                 c, d = route[j], route[(j+1) % n]
                 if mdist(points[a], points[c]) + mdist(points[b], points[d]) < mdist(points[a], points[b]) + mdist(points[c], points[d]):
                     route[i:j+1] = reversed(route[i:j+1]); improved = True

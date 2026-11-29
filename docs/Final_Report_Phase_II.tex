@@ -1,0 +1,122 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,left=19mm,right=19mm,top=19mm,bottom=19mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,graphicx,xcolor,amsmath,hyperref,float}
+\hypersetup{colorlinks=true,urlcolor=blue!55!black,linkcolor=black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.19}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\smallhead}[1]{\vspace{3pt}{\large\bfseries #1}\par\vspace{3pt}}
+\graphicspath{{results/phase2_final/}{../results/phase2_final/}}
+\title{\vspace{-16mm}\textbf{LIFELINE: Algorithmic Relief-Command Engine}\\[-1pt]
+\large Final Project Report --- Phase II Implementation and Evaluation}
+\author{\normalsize Group 18, AI--B, FAST--NUCES Islamabad\\
+\normalsize Saneed Ullah (23I--2568) \quad Hasnat Ahmed (23I--2652) \quad Hussain Muhammad Ibrahim (23I--2626)}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\vspace{-8mm}
+\begin{abstract}\noindent
+LIFELINE is a reproducible, algorithm-driven relief-command prototype developed on 50 synthetic disaster cases. The system reads the fixed seed-18 workbook, verifies its structure, solves nine decision modules (A--I), and combines their outputs into a logistics recommendation. We evaluate exact methods, greedy baselines, graph algorithms, dynamic programming, string processing, and explicitly bounded methods for hard optimisation problems. After correcting a 2-opt implementation defect, all 25 Phase-II tests pass, the Phase-I validator accepts all 50 cases and rejects 25 intentionally invalid fixtures, and a complete three-repeat experiment yields 1,350 successful module measurements. Results are specific to the reconstructed source snapshot and benchmark environment; the final GitHub branch should be retested before submission.
+\end{abstract}
+
+\section{Problem, dataset and system architecture}
+The 2026 course project requires an integrated decision engine, not a collection of isolated functions. Six synthetic scenarios represent delta floods, mountain earthquakes, coastal cyclones, urban flash floods, landslide corridors and outbreak camps. The source workbook contains exactly 20 sheets and 50 cases: \textbf{20 S}, \textbf{20 M}, \textbf{6 L} and \textbf{4 X} adversarial cases. A case joins crate inventories, road graphs, closures, rescue windows, alarm arrivals, radio records, sites, pipeline dimensions, safety constraints and planted verification objects through its \code{case\_id}. The workbook is generated from group seed 18 and is not modified during evaluation.
+
+The implementation follows one common data contract:
+\begin{center}\small
+\fbox{20-sheet \code{cases.xlsx}}\ $\longrightarrow$\ \fbox{V1--V8 validation / case adapter}\ $\longrightarrow$\ \fbox{A--I decisions}\\[5pt]
+$\longrightarrow$\ \fbox{Campaign coordinator / cross-module checks}\ $\longrightarrow$\ \fbox{JSON + logistics recommendation}
+\end{center}
+Road routing uses the active graph after a chosen closure wave and minimises \(\sum(\mathrm{minutes}+\mathrm{penalty(destination)})\). Cable planning independently minimises the \code{cable} field over the headquarters-reachable component. The coordinator confirms that both modules agree on reachable locations. It chooses the cheapest reachable specified target and combines it with cargo, rescue, queue and communication outputs; this is \emph{not} medical triage.
+
+\section{Algorithms implemented and why}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{43mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Module & Main implementation & Objective, cost and comparison\\\midrule
+A: Inventory & Exact 0/1 knapsack DP, \(O(nW)\) & Maximise indivisible crate value under truck capacity; compare density-greedy.\\
+B: Routes & BFS + heap Dijkstra, \(O((V+E)\log V)\) & Cheapest directed destination-penalty routes; compare least-hop route costs.\\
+C: Scheduling & Earliest finish + weighted interval DP, \(O(n\log n)\) & Maximise compatible count and total value, allowing touching; compare value-greedy.\\
+D: Queue & Priority heap, \(O(m\log m)\) & One available alarm released per tick by priority with stable ties; count idle ticks.\\
+E: Radio & KMP, edit-distance DP, Huffman coding & All overlapping phrase matches; exact edit script; minimum weighted prefix-code length.\\
+F: Network & Kruskal + DSU, \(O(E\log E)\) & Minimum cable spanning tree on headquarters-reachable active graph; independent Prim reference.\\
+G: Chains / cuts & Matrix-chain DP \(O(p^3)\); drum DP \(O(L^2)\) & Minimise scalar multiplications and maximise drum sale revenue; compare left-fold / uncut.\\
+H: Hard planning & DPLL, subset-sum DP, Held--Karp, 2-opt, vertex cover & Exact small instances or feasible bounded witnesses for SAT, rations, tours and covers; no false optimum claim for large instances.\\
+I: Sites / checksums & Closest-pair divide/conquer; Karatsuba & Minimum squared Euclidean site distance; multiply decimal numbers assembled from sorted crate serials.\\
+\bottomrule
+\end{tabularx}
+\normalsize
+\emph{Notation:} \(n\) denotes items/windows, \(W\) the integer weight capacity, \(V,E\) graph vertices/roads, \(m\) alarms, \(p\) matrix stages and \(L\) drum length. Exact complexity is method-specific; SAT, TSP and vertex cover are exponential in the worst case. Library use is restricted to I/O, primitive containers, measurement and plotting, not replacing the stated core decision algorithms.
+
+\section{Validation and correctness checks}
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Dataset:} Phase-I validator reports \textbf{50/50 valid cases} with structural, numeric, referential, planted-object, variety and adversarial constraints; \textbf{25/25} deliberately corrupted copies are rejected.
+\item \textbf{Phase-II tests:} \textbf{25/25 passed} in the reconstructed sandbox after the TSP correction. Tests cover unit algorithms, edge cases, injected faults, coordinator behaviour, independent Prim MSTs, closest-pair brute force and all 50-case TSP non-worsening checks.
+\item \textbf{Exact claims:} All \textbf{six} stored tier-S optimum fields are checked for each of the \textbf{20} small cases: cargo value, number and value of windows, drum revenue, closed tour length and minimum sensor cover.
+\item \textbf{Hard feasibility:} All 50 test cases produce satisfiable safety rules, exact ration sums and a sensor cover satisfying \(\lvert C\rvert\le k\); of these, \textbf{22} tours are labelled exact and \textbf{28} heuristic. A heuristic feasible tour is never described as globally optimal.
+\end{itemize}
+
+\section{Experimental protocol}
+The measured source is the user-supplied Phase-I repository snapshot combined with the Phase-II implementation overlay, spot-checked against current public GitHub raw source. Git cloning was unavailable in the sandbox, so these measurements are \emph{not} a certified run of the latest remote commit. All 50 cases were run through all nine modules \textbf{three times} (\textbf{1,350 actual module runs}), including the trap cases, with \textbf{zero execution errors}. Module H was remeasured after the 2-opt fix. The environment was Python 3.13.5 on Linux x86-64; full configuration is stored in \code{environment.json}.
+
+Each module is timed with \code{perf\_counter\_ns}; parsing the Excel workbook is excluded. The experiment measures elapsed wall-clock time, not CPU instruction counts. Peak memory is sampled as \emph{whole-process resident set size} (RSS) approximately every 10 ms, and includes the previously loaded workbook, Python runtime and cache. The measurements do \emph{not} isolate per-algorithm allocations or short-lived memory spikes. Fixed case/module order and warm caches limit independent timing inference.
+
+\section{Runtime results and prediction assessment}
+\begin{table}[H]\centering\small\input{docs/final_report_tables.tex}
+\caption{Median observed module runtime in milliseconds by tier (20 S, 20 M, 6 L, 4 X cases; three observations per case). All numbers are measured rather than inferred from asymptotic bounds.}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.93\linewidth]{runtime_log_ms.png}
+\caption{Observed median runtime per tier, on a logarithmic millisecond scale. Input loading is excluded; plotting a log scale makes the smaller graph and scheduling runtimes visible.}\end{figure}
+\textbf{Comparison with the prediction log.} The inventory DP (A) rose from a tier-S median of 0.089 ms to 227.268 ms in L; matrix-chain/drum DP (G) rose from 0.058 ms to 141.487 ms. This is consistent with dependence on capacity, stage count and drum length. Radio work (E) increased from 0.331 to 138.873 ms as logs and edit-distance instances grew. Sparse-graph decisions B and F remained below 3 ms at the L-tier median. These are observations on different problem sizes, not empirical proofs of the theoretical exponents.
+
+\section{Measured baseline comparisons and trap behaviour}
+\begin{table}[H]\centering\small\input{docs/final_report_baselines.tex}
+\caption{Comparison with the explicitly coded baseline, by case. For maximisation (A,C), improvement is \((\mathrm{objective}-\mathrm{baseline})/\mathrm{baseline}\); for minimisation/compression (B,E,G,H), it is \((\mathrm{baseline}-\mathrm{objective})/\mathrm{baseline}\). For B only 45 cases have a positive comparable reachable-target baseline. Figures are not relative error to a global optimum.}\end{table}
+\textbf{Representative adversarial cases.}\quad
+Case \code{18-47} (density-greedy crate trap): exact knapsack earns \textbf{200} value against \textbf{110} from density-greedy (greedy achieves 55\% of optimum). Case \code{18-48} (fewest roads trap): combined cheapest reachable-target cost is \textbf{8}, against \textbf{130} for the least-hop-cost baseline. Case \code{18-49} (near-miss radio trap): Huffman coding uses \textbf{88,038} encoded bits versus \textbf{424,680} for fixed-width coding (79.27\% fewer \emph{payload} bits; codebook metadata is excluded). KMP is used for overlapping pattern matches, avoiding repeated-prefix rescanning by the naive matcher. Case \code{18-46} additionally tests monotone crate ordering; the report does not claim a separately benchmarked sorting algorithm.
+
+For H, the initial 2-opt implementation reused a stale segment endpoint after reversing a tour: in case \code{18-49}, it returned 20,104, worse than the 19,658 nearest-neighbour tour. Recomputing the endpoints inside the inner loop corrected the route to \textbf{17,186}; the new all-case regression test confirms every returned 2-opt tour is no worse than the nearest-neighbour baseline. Overall H median improvement relative to that baseline is \textbf{10.42\%}; this is a heuristic improvement, \emph{not} an optimality gap.
+
+\section{Resource use, limitations and reproducibility}
+Median process RSS across all modules was approximately \textbf{155.6 MiB} (S), \textbf{156.1 MiB} (M), \textbf{160.5 MiB} (L) and \textbf{160.1 MiB} (X). Those small differences are dominated by shared workbook/runtime memory and should not be used to rank algorithms by auxiliary-space complexity. The accompanying memory plot and raw RSS values allow inspection without claiming per-module memory isolation.
+\begin{figure}[H]\centering\includegraphics[width=.88\linewidth]{memory_by_tier.png}
+\caption{Measured process-wide sampled RSS (MiB). The shared workbook, runtime and caches dominate; this is not isolated algorithm auxiliary memory.}\end{figure}
+
+Large-instance TSP and vertex-cover outputs are feasible candidates only. DPLL is bounded by node/time limits and may return \code{unknown} rather than proving infeasibility; this avoids a false UNSAT conclusion. Rescue scheduling assumes one team. The decision coordinator minimises travel cost among specified reachable targets, not clinical emergency severity. Neither the data nor engine supports time-varying crate values or a storm-cost multiplier. Huffman results exclude header/codebook costs. Serial checksums follow an explicitly chosen split of \code{crate\_id}-ordered eight-digit serials, since the project statement does not prescribe a split rule.
+
+\smallhead{Reproduction commands (repository root)}
+\begin{quote}\footnotesize
+\begin{verbatim}
+python -m pip install -r requirements-phase2.txt
+python validator/validate.py cases.xlsx
+python validator/make_report.py cases.xlsx validation_report.txt
+python -m unittest discover -s tests_phase2 -p "test_*.py" -v
+python -m src.experiments --all --repeats 3 --out results/phase2-full
+python -m src.plots --csv results/phase2-full/results.csv --out results/phase2-full
+\end{verbatim}
+\end{quote}
+Keep the corresponding CSV, plots, \code{environment.json}, test log and representative JSON outputs in the submission. Execute the existing submission builder only after updating \code{repository.txt} and confirming the final report is included. The benchmark should be rerun on the group's own machine after committing the TSP fix, because hardware and software versions affect timings.
+
+\section{Conclusion}
+The implemented engine fulfils the nine-module algorithmic scope with validated inputs, a working coordinator, reproducible outputs, exact methods where tractable, and explicit heuristic status where global optimality cannot be certified. The repaired 2-opt implementation and three-repeat 50-case experiment strengthen both correctness and the final analysis. Remaining pre-submission work is to commit the fix, regenerate and inspect final artifacts on the team's actual GitHub checkout, confirm repository access and contributor history, and package the required report, tests, plots, source files and evidence in a single group ZIP.
+
+
+\smallhead{Artifacts and traceability}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{39mm}X@{}}\toprule
+Deliverable & Where to inspect or reproduce\\\midrule
+Code and coordinator & \code{src/decisions/}, \code{src/engine.py}, \code{src/cli.py}\\
+Validation and tests & \code{validator/}, \code{tests\_phase2/}, test log and corrupted workbooks\\
+Prediction and discussion & \code{prediction\_log.md} and Sections 5--7 of this report\\
+Raw experiment evidence & \code{results/phase2\_final/results.csv}, \code{environment.json}, runtime and RSS plots\\
+Submission & \code{tools/build\_submission.py}, Git history and repository URL\\
+\bottomrule\end{tabularx}
+
+\smallhead{References}
+\begin{enumerate}\setlength\itemsep{0pt}\small
+\item FAST--NUCES Islamabad, \emph{LIFELINE: Algorithmic Relief-Command Engine}, course project brief and Phase II instructions, 2026.
+\item T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, \emph{Introduction to Algorithms}, 4th ed., MIT Press, 2022.
+\item Group 18, \href{https://github.com/ib-hussain/Lifeline-Relief-Command-Engine}{LIFELINE GitHub repository}; \code{prediction\_log.md}, code, tests, and benchmark CSV (accessed 29 November 2026).
+\end{enumerate}
+\end{document}

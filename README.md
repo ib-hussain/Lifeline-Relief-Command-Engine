@@ -1,4 +1,4 @@
-# LIFELINE: Iteration 1 (group 18)
+# LIFELINE: Algorithmic Relief-Command Engine (Group 18)
 
 Group 18 · Saneed Ullah (23i-2568), Hasnat Ahmed (23i-2652), Hussain Muhammad Ibrahim (23i-2626), section AI-B.
 
@@ -77,10 +77,18 @@ python -m unittest discover -s tests_phase2 -p "test_*.py" -v
 python -m src.cli run --case 18-00 --strict --output results/phase2/sample_18-00.json
 python -m src.experiments --cases 18-00 18-20 18-40 18-47 18-49 --repeats 3 --out results/phase2
 python -m src.plots --csv results/phase2/results.csv --out results/phase2
-python docs/make_final_report.py --results results/phase2/results.csv --out docs/Final_Report_Phase_II.pdf
+python docs/make_final_report.py --results results/phase2/results.csv --out docs/Phase_II_Measurement_Summary.pdf
 ```
 
 For complete experimental coverage, use `python -m src.experiments --all --repeats 3 --out results/phase2-full`.
 The sample is not a complete 50-case evaluation. See `docs/PHASE2_RUNBOOK.md`,
 `prediction_log.md` and the generated final report. Large TSP/cover solutions
 are labelled heuristic, and the operational recommendation is logistics-only.
+
+## Phase II final evaluation (29 November 2026)
+
+- Final five-page report: `docs/Final_Report_Phase_II.pdf` (editable LaTeX: `.tex`).
+- Source benchmark: `results/phase2_final/results.csv`, 50 cases x nine modules x three repeats, plus `environment.json`, plots and a selected case output. The recorded timings are from a reconstructed sandbox; rerun on group machines for independent verification.
+- The corrected TSP 2-opt implementation is `src/decisions/hard.py`; regression test: `tests_phase2/test_tsp_2opt_regression.py`.
+- Final submission and audit steps: `docs/FINAL_SUBMISSION_CHECKLIST.md`.
+- See the report for actual prediction-to-measurement comparisons, cases 18-47 to 18-49 and limitations.
